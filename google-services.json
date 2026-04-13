@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "46978143625",
+    "project_id": "waterdrop-2cbe8",
+    "storage_bucket": "waterdrop-2cbe8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:46978143625:android:50adaa7908eb7da48a7d58",
+        "android_client_info": {
+          "package_name": "com.example.waterdrop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFL4MN5MRR5k6lHJT3eM4iOv63n4HVgkA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
