@@ -23,9 +23,14 @@ import com.example.waterdrop.data.local.WaterDatabase
 import com.example.waterdrop.data.repository.AuthRepository
 import com.example.waterdrop.data.repository.UserRepository
 import com.example.waterdrop.data.repository.WaterRepository
+import com.example.waterdrop.ui.auth.AuthState
 import com.example.waterdrop.ui.auth.AuthViewModel
+import com.example.waterdrop.ui.auth.EditProfileScreen
 import com.example.waterdrop.ui.auth.LoginScreen
+import com.example.waterdrop.ui.auth.LogoutSuccessScreen
+import com.example.waterdrop.ui.auth.ProfileScreen
 import com.example.waterdrop.ui.auth.RegisterScreen
+import com.example.waterdrop.ui.auth.WelcomeScreen
 import com.example.waterdrop.ui.friends.FriendsScreen
 import com.example.waterdrop.ui.friends.FriendsViewModel
 import com.example.waterdrop.ui.home.HomeScreen
@@ -75,7 +80,15 @@ fun MainApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val isAuthScreen = currentRoute == Screen.Login.route || currentRoute == Screen.Register.route
+    // Stable start destination to prevent NavHost reset on auth state change
+    val startDestination = remember {
+        if (authViewModel.currentUser != null) Screen.Home.route else Screen.Welcome.route
+    }
+
+    val isAuthScreen = currentRoute == Screen.Login.route || 
+                       currentRoute == Screen.Register.route || 
+                       currentRoute == Screen.Welcome.route ||
+                       currentRoute == Screen.LogoutSuccess.route
     val showBars = !isAuthScreen && currentRoute != null
 
     Scaffold(
@@ -113,9 +126,9 @@ fun MainApp(
                     )
                     NavigationBarItem(
                         icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                        label = { Text("Friends") },
-                        selected = currentRoute == Screen.Friends.route,
-                        onClick = { navController.navigate(Screen.Friends.route) }
+                        label = { Text("Community") },
+                        selected = currentRoute == Screen.Community.route,
+                        onClick = { navController.navigate(Screen.Community.route) }
                     )
                 }
             }
@@ -123,10 +136,22 @@ fun MainApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = if (authViewModel.currentUser != null) Screen.Home.route else Screen.Login.route,
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding)
         ) {
+            composable(Screen.Welcome.route) {
+                WelcomeScreen(
+                    onNavigateToLogin = { navController.navigate(Screen.Login.route) },
+                    onNavigateToRegister = { navController.navigate(Screen.Register.route) }
+                )
+            }
             composable(Screen.Login.route) {
+                // Ensure auth state is reset when coming back to login
+                LaunchedEffect(Unit) {
+                    if (authViewModel.authState.value !is AuthState.Idle) {
+                        authViewModel.clearError()
+                    }
+                }
                 LoginScreen(
                     viewModel = authViewModel,
                     onNavigateToRegister = { navController.navigate(Screen.Register.route) },
@@ -153,15 +178,44 @@ fun MainApp(
                 val homeViewModel = remember(userId) { HomeViewModel(userRepo, waterRepo, userId) }
                 HomeScreen(viewModel = homeViewModel)
             }
-            composable(Screen.Friends.route) {
+            composable(Screen.Community.route) {
                 val userId = authViewModel.currentUser?.uid ?: ""
                 val friendsViewModel = remember(userId) { FriendsViewModel(userRepo, userId) }
-                FriendsScreen(viewModel = friendsViewModel)
+                FriendsScreen(
+                    viewModel = friendsViewModel,
+                    onNavigateToProfile = { navController.navigate(Screen.Profile.route) }
+                )
+            }
+            composable(Screen.Profile.route) {
+                val userId = authViewModel.currentUser?.uid ?: ""
+                val homeViewModel = remember(userId) { HomeViewModel(userRepo, waterRepo, userId) }
+                ProfileScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onEditClick = { navController.navigate(Screen.EditProfile.route) }
+                )
+            }
+            composable(Screen.EditProfile.route) {
+                val userId = authViewModel.currentUser?.uid ?: ""
+                val homeViewModel = remember(userId) { HomeViewModel(userRepo, waterRepo, userId) }
+                EditProfileScreen(
+                    viewModel = homeViewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable(Screen.Settings.route) {
                 SettingsScreen(
                     authViewModel = authViewModel,
                     onLogout = {
+                        navController.navigate(Screen.LogoutSuccess.route) {
+                            popUpTo(0)
+                        }
+                    }
+                )
+            }
+            composable(Screen.LogoutSuccess.route) {
+                LogoutSuccessScreen(
+                    onConfirm = {
                         navController.navigate(Screen.Login.route) {
                             popUpTo(0)
                         }

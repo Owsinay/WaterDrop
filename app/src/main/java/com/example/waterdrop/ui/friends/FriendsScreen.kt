@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun FriendsScreen(viewModel: FriendsViewModel) {
+fun FriendsScreen(viewModel: FriendsViewModel, onNavigateToProfile: () -> Unit) {
     val friends by viewModel.friends.collectAsState()
     val invites by viewModel.invites.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -30,7 +30,16 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Text(text = "Friends", style = MaterialTheme.typography.headlineMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "Community", style = MaterialTheme.typography.headlineMedium)
+            Button(onClick = onNavigateToProfile) {
+                Text("Profile")
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         // Search for new friends

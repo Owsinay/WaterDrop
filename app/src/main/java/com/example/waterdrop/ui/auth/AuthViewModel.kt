@@ -10,6 +10,9 @@ import com.example.waterdrop.data.repository.UserRepository
 import com.example.waterdrop.domain.model.User
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class AuthViewModel(
     private val authRepository: AuthRepository,
@@ -57,7 +60,8 @@ class AuthViewModel(
                             weight = weight,
                             gender = gender,
                             consent = consent,
-                            dailyGoal = calculatedGoal
+                            dailyGoal = calculatedGoal,
+                            lastUpdateDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                         )
                         userRepository.saveUser(newUser)
                         _authState.value = AuthState.Authenticated(firebaseUser)
